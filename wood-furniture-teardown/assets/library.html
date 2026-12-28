@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="__LANG__"><head><meta charset="utf-8"><title>__TITLE__</title>
+<meta name="claude:search" content="Library of furniture build plans. Each card shows a piece of wooden furniture, assembled and exploded; opening one shows its 3D model, cut list, joints, build order and shopping list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161817);--ink:light-dark(#171a19,#eceeec);--mute:light-dark(#5b625f,#a2aaa6);--line:light-dark(#d9dddb,#343938);--stage:light-dark(#dfe3e1,#232726);--hot:light-dark(#c8281a,#ff6a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,"Arial Narrow",sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.4vw,52px)}h2{font-size:27px}p{margin:0}a{color:inherit}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#lib{max-width:1400px;margin:auto;padding:40px 28px 60px}#lib>header{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;align-items:end;margin-bottom:28px}#lib>header p{color:var(--mute);max-width:52ch}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:36px 24px}
+.c{display:block;text-decoration:none}.pic{position:relative;display:block;background:var(--stage);aspect-ratio:45/32;overflow:hidden}
+.pic img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;transition:opacity .35s}.pic img+img{opacity:0}
+.c:hover .pic img,.c:focus-visible .pic img{opacity:0}.c:hover .pic img+img,.c:focus-visible .pic img+img{opacity:1}
+.c h2{margin:14px 0 4px}.c:hover h2{color:var(--hot)}.f{display:flex;flex-wrap:wrap;gap:0 18px;font-variant-numeric:tabular-nums}.f b{font-weight:600}.m{color:var(--mute);font-size:15px}
+#open{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+#bar{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line)}
+#bar b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+#bar button{font:inherit;font-weight:500;color:inherit;background:none;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:6px;min-height:36px;padding:0 12px;cursor:pointer}
+iframe{flex:1;border:0;width:100%}
+@media(hover:none){.c .pic{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr}.c .pic img,.c .pic img+img{position:static;inset:auto;width:100%;height:auto;opacity:1!important;padding:10px 4px}}
+@media(max-width:600px){#lib{padding:26px 16px 40px}}
+</style></head><body>
+<div id="lib"><header><h1>__TITLE__</h1><p id="intro"></p></header><div id="grid"></div></div>
+<div id="open" hidden><div id="bar"><button id="back"></button><b id="name"></b><button id="prev"></button><button id="next"></button></div></div>
+<script>
+{
+/*__DATA__*/
+const U=L.ui,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inch=v=>{const n=Math.round(v/25.4*4),w=Math.floor(n/4),r=n%4;return r?w+' '+['','1/4','1/2','3/4'][r]:String(w)};
+const size=b=>b.units==='in'?b.overall.map(inch).join(' x ')+' in':b.overall.map(v=>Math.round(v/10)).join(' x ')+' cm';
+$('#intro').textContent=U.intro;$('#back').textContent=U.library;$('#prev').textContent=U.previous;$('#next').textContent=U.next;
+$('#grid').innerHTML=L.items.map(b=>`<a class="c" href="#${esc(b.slug)}"><span class="pic"><img src="blueprints/${esc(b.slug)}.png" alt="${esc(b.title)}"><img src="blueprints/${esc(b.slug)}-exploded.png" alt=""></span><h2>${esc(b.title)}</h2><div class="f"><span>${esc(size(b))}</span><span><b>${b.pieces}</b> ${esc(U.pieces)}</span>${b.level?`<span>${esc(U.levels[b.level-1])}</span>`:''}</div><div class="m">${esc(b.joints.map(j=>U.joints[j]||j).join(', '))}</div><div class="m">${b.source?esc(b.source.original?U.original:U.from+' '+b.source.label):''}</div></a>`).join('');
+let frame=null,y=0;
+const paint=()=>{try{const t=document.documentElement.dataset.theme,d=frame.contentDocument.documentElement;t?d.dataset.theme=t:delete d.dataset.theme}catch{}};
+function show(){const s=location.hash.slice(1),i=L.items.findIndex(b=>b.slug===s);frame?.remove();frame=null;
+  if(i<0){$('#open').hidden=true;$('#lib').hidden=false;document.title=L.title;scrollTo(0,y);return}
+  if(!$('#lib').hidden)y=scrollY;const b=L.items[i];$('#lib').hidden=true;$('#open').hidden=false;$('#name').textContent=b.title;document.title=b.title;
+  frame=document.createElement('iframe');frame.title=b.title;frame.src=`blueprints/${b.slug}.html`;frame.onload=paint;$('#open').append(frame);
+  const n=L.items.length;$('#prev').hidden=$('#next').hidden=n<2;$('#prev').onclick=()=>location.hash=L.items[(i+n-1)%n].slug;$('#next').onclick=()=>location.hash=L.items[(i+1)%n].slug}
+$('#back').onclick=()=>{location.hash='library'};addEventListener('hashchange',show);
+new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});show();
+}
+</script></body></html>
