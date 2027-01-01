@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="__LANG__"><head><meta charset="utf-8"><title>__TITLE__</title>
+<meta name="claude:search" content="Library of furniture build plans. Each card shows a piece of wooden furniture, assembled and exploded; opening one shows its 3D model, cut list, joints, build order and shopping list, with a button that looks up what the wood costs near the reader.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161817);--ink:light-dark(#171a19,#eceeec);--mute:light-dark(#5b625f,#a2aaa6);--line:light-dark(#d9dddb,#343938);--stage:light-dark(#dfe3e1,#232726);--hot:light-dark(#c8281a,#ff6a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,"Arial Narrow",sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.4vw,52px)}h2{font-size:27px}p{margin:0}a{color:inherit}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#lib{max-width:1400px;margin:auto;padding:40px 28px 60px}#lib>header{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;align-items:end;margin-bottom:28px}#lib>header p{color:var(--mute);max-width:52ch}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:36px 24px}
+.c{display:block;text-decoration:none}.pic{position:relative;display:block;background:var(--stage);aspect-ratio:45/32;overflow:hidden}
+.pic img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;transition:opacity .35s}.pic img+img{opacity:0}
+.c:hover .pic img,.c:focus-visible .pic img{opacity:0}.c:hover .pic img+img,.c:focus-visible .pic img+img{opacity:1}
+.c h2{margin:14px 0 4px}.c:hover h2{color:var(--hot)}.f{display:flex;flex-wrap:wrap;gap:0 18px;font-variant-numeric:tabular-nums}.f b{font-weight:600}.m{color:var(--mute);font-size:15px}
+#open{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+#bar{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line)}
+#bar b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+#bar button{font:inherit;font-weight:500;color:inherit;background:none;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:6px;min-height:36px;padding:0 12px;cursor:pointer}
+iframe{flex:1;border:0;width:100%}
+@media(hover:none){.c .pic{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr}.c .pic img,.c .pic img+img{position:static;inset:auto;width:100%;height:auto;opacity:1!important;padding:10px 4px}}
+@media(max-width:600px){#lib{padding:26px 16px 40px}}
+</style></head><body>
+<div id="lib"><header><h1>__TITLE__</h1><p id="intro"></p></header><div id="grid"></div></div>
+<div id="open" hidden><div id="bar"><button id="back"></button><b id="name"></b><button id="prev"></button><button id="next"></button></div></div>
+<script>
+{
+/*__DATA__*/
+const U=L.ui,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inch=v=>{const n=Math.round(v/25.4*4),w=Math.floor(n/4),r=n%4;return r?w+' '+['','1/4','1/2','3/4'][r]:String(w)};
+const size=b=>b.units==='in'?b.overall.map(inch).join(' x ')+' in':b.overall.map(v=>Math.round(v/10)).join(' x ')+' cm';
+$('#intro').textContent=U.intro;$('#back').textContent=U.library;$('#prev').textContent=U.previous;$('#next').textContent=U.next;
+$('#grid').innerHTML=L.items.map(b=>`<a class="c" href="#${esc(b.slug)}"><span class="pic"><img src="blueprints/${esc(b.slug)}.png" alt="${esc(b.title)}"><img src="blueprints/${esc(b.slug)}-exploded.png" alt=""></span><h2>${esc(b.title)}</h2><div class="f"><span>${esc(size(b))}</span><span><b>${b.pieces}</b> ${esc(U.pieces)}</span>${b.level?`<span>${esc(U.levels[b.level-1])}</span>`:''}</div><div class="m">${esc(b.joints.map(j=>U.joints[j]||j).join(', '))}</div><div class="m">${b.source?esc(b.source.original?U.original:U.from+' '+b.source.label):''}</div></a>`).join('');
+let frame=null,y=0;
+const paint=()=>{try{const t=document.documentElement.dataset.theme,d=frame.contentDocument.documentElement;t?d.dataset.theme=t:delete d.dataset.theme}catch{}};
+function show(){const s=location.hash.slice(1),i=L.items.findIndex(b=>b.slug===s);frame?.remove();frame=null;
+  if(i<0){$('#open').hidden=true;$('#lib').hidden=false;document.title=L.title;scrollTo(0,y);return}
+  if(!$('#lib').hidden)y=scrollY;const b=L.items[i];$('#lib').hidden=true;$('#open').hidden=false;$('#name').textContent=b.title;document.title=b.title;
+  frame=document.createElement('iframe');frame.title=b.title;frame.src=`blueprints/${b.slug}.html`;frame.onload=paint;$('#open').append(frame);
+  const n=L.items.length;$('#prev').hidden=$('#next').hidden=n<2;$('#prev').onclick=()=>location.hash=L.items[(i+n-1)%n].slug;$('#next').onclick=()=>location.hash=L.items[(i+1)%n].slug}
+$('#back').onclick=()=>{location.hash='library'};addEventListener('hashchange',show);
+/* ---- wood cost: a blueprint asks, this page calls Claude with web search and keeps the answer for this person ---- */
+const CL=self.claude;
+if(CL?.use){
+  const jobs={},ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+  const wait=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n({code:'timeout'}),ms))]);
+  const mine=(async()=>{const[db,user]=await Promise.all([CL.use('db'),CL.use('user')]);const id=db&&user?await user.id():null;return id?s=>db.doc(`data/users/${id}/cost-${s}`):null})().catch(()=>null);
+  const load=async s=>{try{const d=await wait(mine,12000);if(d){const x=await wait(d(s).get(),10000);if(x.exists)return x.data()}}catch{}return ls.get('wood-cost:'+s)};
+  const save=async(s,v)=>{const l=ls.set('wood-cost:'+s,v);try{const d=await wait(mine,12000);if(d){await d(s).set(v);return true}}catch{}return l};
+  const city=()=>{try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;return/^(Etc|UTC)/.test(z)||!z.includes('/')?'':z.split('/').pop().replace(/_/g,' ')}catch{return''}};
+  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const UNIT={m3:'cubic metre',m2:'square metre',bf:'board foot'};
+  const ask=(m,old)=>`Find what this wood costs today for a private buyer, and answer with JSON only.
+
+Place of purchase: ${JSON.stringify(m.place)}
+Date: ${today()}
+Write the "basis" and "note" texts in this language: ${m.lang}
+
+Wood needed:
+${m.need.map((n,i)=>`${i}. ${n.name}. ${n.kind==='solid'?(n.planed?'Planed board or glued panel':'Rough sawn, kiln dried board'):'Sheet'}, ${n.thickness} mm thick, pieces about ${n.length} x ${n.width} mm. Give the price per ${UNIT[n.unit]}.`).join('\n')}
+
+Rules:
+- Search the web for timber merchants and DIY shops that serve this place, in the local language. Use several searches.
+- "low" and "high" are what a private buyer pays per unit given above, sales tax included. Convert from a price per sheet, piece or running metre where needed, and add tax to net prices.
+- Use only prices you saw in the search results. Never fill a gap from memory. If you find nothing usable, set low and high to null and say so in "basis".
+- If only a near match exists (another thickness, a neighbouring country), use it, set "estimated" to true and say what it is.
+- Ignore the words "to be veneered" and "planed from": price the board or sheet itself.
+- "basis": one short sentence. "note": one short sentence on the largest uncertainty.
+- "sources": one to three pages the price came from, with their real https address.
+${old?`- These pages were used last time. Look for their current prices first, so the two results can be compared: ${JSON.stringify(old.items.flatMap(i=>(i.sources||[]).map(x=>x.url)).slice(0,12))}\n`:''}
+Format: {"currency":"EUR","items":[{"i":0,"low":1100,"high":1500,"estimated":false,"basis":"...","sources":[{"title":"...","url":"https://..."}]}],"note":"..."}`;
+  const text=(x,n)=>typeof x==='string'?x.slice(0,n):'',price=x=>typeof x==='number'&&isFinite(x)&&x>0?x:null;
+  const clean=(r,m)=>{if(!r||!Array.isArray(r.items)||!/^[A-Z]{3}$/.test(r.currency))throw{code:'bad'};
+    const items=m.need.map((n,i)=>{const x=r.items.find(q=>q&&q.i===i)||{};let a=price(x.low),b=price(x.high);a??=b;b??=a;if(a>b)[a,b]=[b,a];
+      return{key:n.key,low:a,high:b,estimated:x.estimated===true,basis:text(x.basis,300),sources:(Array.isArray(x.sources)?x.sources:[]).filter(q=>/^https:\/\//.test(q?.url)).slice(0,3).map(q=>({title:text(q.title,120),url:q.url.slice(0,500)}))}});
+    if(items.every(i=>i.low==null)&&!items.some(i=>i.basis))throw{code:'bad'};return{v:1,place:m.place,date:today(),currency:r.currency,items,note:text(r.note,400)}};
+  const total=(d,need)=>{let low=0,high=0,n=0;need.forEach(q=>{const i=d.items.find(x=>x.key===q.key);if(i?.low!=null){low+=i.low*q.qty;high+=i.high*q.qty;n++}});return n===need.length?{date:d.date,place:d.place,currency:d.currency,low,high}:null};
+  const say=(s,m)=>{if(frame&&location.hash.slice(1)===s)frame.contentWindow.postMessage({wood:1,...m},'*')};
+  const code=c=>({not_granted:'denied',sampling_disabled:'denied',not_declared:'denied',capability_disabled:'denied',web_search_unavailable:'search',rate_limited:'limit',cancelled:'stopped'})[c]||'fail';
+  const run=async(s,m)=>{if(jobs[s])return;const ctl=new AbortController();jobs[s]={ctl,place:m.place};
+    try{const sample=await CL.use('sample');if(!sample)throw{code:'not_granted'};const lim=await sample.limits().catch(()=>null);if(!lim?.webSearch)throw{code:'web_search_unavailable'};
+      const old=await load(s);if(ctl.signal.aborted)throw{code:'cancelled'};
+      const same=old&&old.place===m.place?old:null,data=clean(await sample.json(ask(m,same),{webSearch:true,cache:false,signal:ctl.signal}),m),p=old&&total(old,m.need);if(p)data.prev=p;
+      const kept=await save(s,data);delete jobs[s];say(s,{type:'done',data,unsaved:!kept})}
+    catch(e){delete jobs[s];say(s,{type:'error',code:code(e?.code)})}};
+  addEventListener('message',async e=>{const m=e.data;if(!frame||e.source!==frame.contentWindow||!m||m.wood!==1)return;const s=location.hash.slice(1);
+    if(m.type==='hello'){const p=ls.get('wood-place');say(s,{type:'ready',place:jobs[s]?.place||p||city(),guessed:!p&&!jobs[s],busy:!!jobs[s]});const d=await load(s);if(d)say(s,{type:'saved',data:d})}
+    else if(m.type==='place')ls.set('wood-place',String(m.place).slice(0,80));
+    else if(m.type==='stop')jobs[s]?.ctl.abort();
+    else if(m.type==='run')run(s,{place:String(m.place).slice(0,80),need:m.need,lang:m.lang})});
+}
+new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});show();
+}
+</script></body></html>

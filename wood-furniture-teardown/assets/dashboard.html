@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="__LANG__"><head><meta charset="utf-8"><title>__TITLE__</title>
+<meta name="claude:search" content="Interactive build plan for a piece of wooden furniture. A 3D model moves between assembled and exploded, beside the cut list, joints, build order, wood and hardware to buy, and tools. In a library on claude.ai, a button looks up what the wood costs near the reader.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161817);--ink:light-dark(#171a19,#eceeec);--mute:light-dark(#5b625f,#a2aaa6);--line:light-dark(#d9dddb,#343938);--stage:light-dark(#dfe3e1,#232726);--soft:light-dark(#f1f3f2,#1f2322);--hot:light-dark(#c8281a,#ff6a55);--on:light-dark(#fff,#161817)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,"Arial Narrow",sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,3.4vw,46px)}h2{font-size:28px;margin-bottom:6px}h3{font-size:19px}p{margin:0;max-width:66ch}
+button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--hot)}:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.n{font-variant-numeric:tabular-nums}.m{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#app{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(430px,1fr)}
+#stage{position:sticky;top:0;height:100vh;height:100dvh;background:var(--stage);overflow:hidden;display:flex;flex-direction:column}
+#view{flex:1;position:relative;overflow:hidden}#view canvas{position:absolute;inset:0;display:block;touch-action:none;cursor:grab}
+.tag{position:absolute;left:0;top:0;font:600 14px/22px "Barlow Semi Condensed",sans-serif;min-width:22px;padding:0 5px;text-align:center;background:var(--ink);color:var(--bg);border-radius:11px;pointer-events:none;will-change:transform}
+.tag.on{background:var(--hot);color:var(--on)}
+#bar{padding:10px 16px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#slide{flex:1 1 300px;display:flex;align-items:center;gap:10px;font-weight:500}
+input[type=range]{flex:1;accent-color:var(--hot);height:28px}
+.b{border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);background:var(--stage);border-radius:6px;min-height:38px;padding:0 12px;font-weight:500}
+.b[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+#cap{position:absolute;left:16px;top:14px;right:16px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+#cap>*{pointer-events:auto}#what{font-weight:600;font-size:18px;line-height:1.25;max-width:60%}#what small{display:block;font-weight:400;font-size:15px;color:var(--mute)}
+#key{position:absolute;left:16px;bottom:8px;display:grid;gap:3px;font-size:14px}#key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px}
+main>header{padding:34px 28px 24px}.facts{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px;font-size:18px}.facts b{font-weight:600}
+header .sum{margin-top:14px;font-size:17px}
+.rl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:14px}.rl span{flex-basis:100%}
+.ph{display:flex;gap:6px;margin-top:18px;overflow-x:auto}.ph img{height:112px;border-radius:4px;display:block}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);border-block:1px solid var(--line);display:flex;overflow-x:auto;padding:0 18px;scrollbar-width:none}
+nav a{flex:none;padding:12px 10px;color:var(--ink);text-decoration:none;font-weight:500}nav a:hover{color:var(--hot)}
+section{padding:34px 28px 10px;scroll-margin-top:48px}section>p{color:var(--mute);margin-bottom:16px}
+table{border-collapse:collapse;width:100%}th{font-weight:500;color:var(--mute);text-align:left;font-size:14px}th,td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.r{text-align:right}td.r{font-variant-numeric:tabular-nums}
+.let{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 5px;border-radius:14px;background:var(--ink);color:var(--bg);font:600 15px "Barlow Semi Condensed",sans-serif;border:0}
+tr.pick{cursor:pointer}tr.pick:hover,.pick:hover{background:var(--soft)}tr.sel{background:var(--soft)}tr.sel .let,.sel>.let{background:var(--hot);color:var(--on)}
+.det{padding:6px 0 16px}.det svg{width:100%;height:auto;display:block;overflow:visible}.det p{margin:6px 0}
+.sc{overflow-x:auto}.small,.small th,.small td{font-size:14px}
+button.card{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:13px 0}
+button.card.sel h3{color:var(--hot)}.card .m{font-size:15px}
+ol.st{list-style:none;margin:0;padding:0}ol.st li{display:grid;grid-template-columns:30px 34px 1fr;gap:4px;border-bottom:1px solid var(--line);padding:13px 0;align-items:start}
+ol.st button{border:0;background:none;text-align:left;padding:0}ol.st .no{font:600 26px/1 "Barlow Semi Condensed",sans-serif;color:var(--mute)}li.sel .no,li.sel h3{color:var(--hot)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot);margin:2px 0}
+.stock{margin:0 0 26px}.stock .hd{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:8px}
+.bd{position:relative;background:var(--soft);outline:1px solid var(--line);margin-bottom:6px;overflow:hidden}
+.bd i{position:absolute;border:1px solid var(--bg);font:600 13px/1 "Barlow Semi Condensed",sans-serif;display:grid;place-items:center;overflow:hidden;color:#fff;text-shadow:0 0 3px #0009}
+.it{display:grid;grid-template-columns:30px 1fr auto;gap:6px 8px;padding:13px 0;border-bottom:1px solid var(--line)}.it .q{font-weight:600;white-space:nowrap}
+ul.pl{margin:0 0 18px;padding:0;list-style:none}ul.pl li{padding:10px 0;border-bottom:1px solid var(--line)}
+#cost form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 6px}#cost label{flex:1 1 220px;font-weight:500}#cost input{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 12px;border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);border-radius:6px;background:var(--bg)}
+.go{min-height:44px;padding:0 18px;border:0;border-radius:6px;background:var(--hot);color:var(--on);font-weight:600}.go:disabled{opacity:.5;cursor:default}
+.big{font:600 clamp(34px,4vw,48px)/1.1 "Barlow Semi Condensed",sans-serif;margin-top:22px}#cost .it{grid-template-columns:1fr auto}#cost .src{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px;overflow-wrap:anywhere}#cost .err{color:var(--hot);font-weight:500}
+footer{padding:26px 28px 60px;color:var(--mute);font-size:15px}
+@media(max-width:940px){#app{display:block}#stage{height:54vh;height:54dvh;z-index:4;border-bottom:1px solid var(--line)}nav{top:54vh;top:54dvh}section{scroll-margin-top:calc(54vh + 50px);padding-inline:16px}main>header,footer{padding-inline:16px}main{display:block}#bar{padding:6px 12px 8px;gap:6px}.b{min-height:34px;padding:0 9px;font-size:15px}#cap{left:12px;top:8px;right:12px}#what{font-size:16px}#views{display:none}}
+@media print{#app{display:block}#stage{position:static;height:120mm}#bar,nav,#cap{display:none}section{break-inside:auto}}
+</style></head><body>
+<div id="app"><div id="stage"><div id="view"><div id="cap"><div id="what"></div><div class="row" id="views"></div></div><div id="key" hidden></div></div>
+<div id="bar"><div id="slide"><button class="b" id="play"></button><span id="l0"></span><input type="range" id="t" min="0" max="1000" value="0"><span id="l1"></span></div>
+<div class="row"><button class="b" id="xr" aria-pressed="false"></button><button class="b" id="lb" aria-pressed="false"></button><button class="b" id="ev" aria-pressed="false"></button><button class="b" id="rs" hidden></button></div></div></div>
+<main id="main"></main></div>
+<script>/*__THREE__*/</script>
+<script>/*__DATA__*/</script>
+<script>
+{
+const U=D.ui,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(k,o)=>(U[k]||k).replace(/\{(\w+)\}/g,(_,x)=>o[x]??'');
+const link=(u,t)=>/^https?:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
+const lang=D.meta.lang||'en',num=(x,d=0)=>Number(x).toLocaleString(lang,{maximumFractionDigits:d});
+const money=x=>{try{return Number(x).toLocaleString(lang,{style:'currency',currency:D.meta.currency||'EUR'})}catch{return num(x,2)}};
+const IN=D.meta.units==='in',UN=IN?'in':'mm',len=v=>{if(!IN)return num(v,1);const n=Math.round(v/25.4*16),w=Math.floor(n/16);let a=n%16,b=16;while(a&&a%2===0){a/=2;b/=2}return a?(w?w+' ':'')+a+'/'+b:String(w)};
+const R=Math.round,P=Object.fromEntries(D.parts.map(p=>[p.id,p])),J=Object.fromEntries(D.joints.map(j=>[j.id,j])),M=Object.fromEntries(D.materials.map(m=>[m.id,m])),G=Object.fromEntries(D.groups.map(g=>[g.letter,g]));
+const EV={measured:'#2d7dd2',scaled:'#3a9d6e',visible:'#3a9d6e',inferred:'#e0a100',assumed:'#d1462f'};
+const jn=j=>j.label||U['t_'+j.type]||j.type;
+const dims=j=>{const d=j.dims||{},o=[];const mm=(k,l)=>d[k]!=null&&o.push(`${len(d[k])} ${UN} ${U[l]}`);if(d.count>1)o.push(d.count+' x');mm('diameter','d_diameter');if(d.diameter==null)mm('thickness','d_thickness');mm('width','d_width');mm('finger','d_finger');if(d.through)o.push(U.through);else mm('depth','d_depth');mm('depth_a','d_depth_a');mm('depth_b','d_depth_b');if(d.slope)o.push(U.d_slope+' '+d.slope);if(d.angle)o.push(d.angle+' '+U.d_angle);return o.join(', ')};
+let mem={};try{mem=JSON.parse(localStorage.getItem('wood:'+D.meta.title)||'{}')}catch{}
+const box=k=>`<input type="checkbox" data-k="${esc(k)}" ${mem[k]?'checked':''} aria-label="${esc(k)}">`;
+
+/* ---- page ---- */
+const jg={};D.joints.forEach(j=>{const k=[jn(j),P[j.a].letter,P[j.b].letter,JSON.stringify(j.dims)].join('|');(jg[k]??=[]).push(j)});
+const JG=Object.values(jg).filter(a=>!['slide','rest'].includes(a[0].type)).sort((a,b)=>b.length-a.length);
+const priced=[...D.buy.map(b=>b.cost),...D.hardware.map(h=>h.price==null?null:h.price*(h.packs||1))];
+const sum=priced.filter(x=>x!=null).reduce((a,b)=>a+b,0);
+const board=b=>{const n=[];b.boards.forEach(x=>{const k=JSON.stringify(x.cuts);const h=n.find(y=>y.k===k);h?h.c++:n.push({k,c:1,x})});return n.map(({c,x})=>`<div class="bd" style="aspect-ratio:${b.length}/${b.width}">${x.cuts.map(q=>`<i title="${esc(q.label)} ${len(q.l)} x ${len(q.w)}" style="left:${q.x/b.length*100}%;top:${q.y/b.width*100}%;width:${q.l/b.length*100}%;height:${q.w/b.width*100}%;background:${esc(M[b.material].color)}">${esc(q.label)}</i>`).join('')}</div>${c>1?`<p class="m small">x ${c}</p>`:''}`).join('')};
+const hw=h=>`<div class="it">${box('h:'+h.name)}<div><h3>${esc(h.name)}</h3><div class="m">${esc(h.spec||'')}</div>${h.why?`<div class="m">${esc(h.why)}</div>`:''}<div>${h.url?`${link(h.url,h.supplier||h.url)}${h.product?', '+esc(h.product):''}${h.checked?` <span class="m">(${esc(f('checked',{d:h.checked}))})</span>`:''}`:`<span class="m">${esc(U.no_link)}</span>`}</div></div><div class="r"><div class="q">${esc(h.qty??'')}</div>${h.price!=null?`<div class="n">${h.packs>1?h.packs+" x ":""}${money(h.price)}</div>`:''}</div></div>`;
+const tl=t=>`<li><h3>${esc(t.name)}</h3><div class="m">${esc(t.why||'')}</div>${t.alt?`<div>${esc(U.instead)}: ${esc(t.alt)}</div>`:''}</li>`;
+$('#main').innerHTML=`<header><h1>${esc(D.meta.title)}</h1><div class="facts n"><span><b>${len(D.overall[0])}</b> ${U.wide}</span><span><b>${len(D.overall[1])}</b> ${U.deep}</span><span><b>${len(D.overall[2])}</b> ${U.high} (${UN})</span><span><b>${D.parts.length}</b> ${U.pieces}</span></div>${D.meta.summary?`<p class="sum">${esc(D.meta.summary)}</p>`:''}${D.meta.source?`<p class="m" style="margin-top:8px">${D.meta.source.original?esc(U.original)+(D.meta.source.label?'. '+esc(D.meta.source.label):''):esc(U.scanned_from)+' '+link(D.meta.source.url,D.meta.source.label)}</p>`:''}${D.photos.length?`<div class="ph">${D.photos.map(p=>`<img src="${p}" alt="${esc(U.photos)}">`).join('')}</div>`:''}${(D.meta.photo_links||[]).length?`<div class="rl"><span class="m">${esc(U.ref_photos)} (${esc(U.ref_open)})</span>${D.meta.photo_links.map(q=>link(q.url,q.label)).join('')}</div>`:''}</header>
+<nav>${[['check',D.assumptions.length+D.findings.length],['parts'],['joints'],['steps',D.steps.length],['wood'],['cost'],['hardware',1],['tools',D.tools.length]].filter(x=>x[1]!==0).map(x=>`<a href="#${x[0]}" ${x[0]==='cost'?'hidden':''}>${esc(U['nav_'+x[0]])}</a>`).join('')}</nav>
+${D.assumptions.length+D.findings.length?`<section id="check"><h2>${U.check_h}</h2><p>${U.check_p}</p><ul class="pl">${D.assumptions.map(a=>typeof a==='string'?`<li>${esc(a)}</li>`:`<li><h3>${esc(a.what)}</h3>${a.used?`<div>${esc(a.used)}</div>`:''}${a.confirm?`<div class="m">${esc(U.confirm)}: ${esc(a.confirm)}</div>`:''}</li>`).join('')}</ul>${D.findings.length?`<h3>${U.findings}</h3><ul class="pl m">${D.findings.map(x=>`<li>${esc(x.text)}</li>`).join('')}</ul>`:''}</section>`:''}
+<section id="parts"><h2>${U.parts_h}</h2><p>${esc(f('parts_p',{u:UN}))}</p><table><thead><tr><th></th><th>${U.part}</th><th class="r">${U.qty}</th><th class="r">${U.length}</th><th class="r">${U.width}</th><th class="r">${U.thickness}</th></tr></thead><tbody>${D.groups.map(g=>`<tr class="pick" data-l="${g.letter}" tabindex="0"><td><span class="let">${g.letter}</span></td><td>${esc(g.name)}<div class="m small">${esc(M[g.material].name)}</div></td><td class="r">${g.qty}</td><td class="r">${len(g.L)}</td><td class="r">${len(g.W)}</td><td class="r">${len(g.T)}</td></tr>`).join('')}</tbody></table></section>
+<section id="joints"><h2>${U.joints_h}</h2><p>${U.joints_p}</p>${JG.map((a,i)=>`<button class="card" data-j="${i}"><h3>${esc(jn(a[0]))}</h3><div>${esc(P[a[0].a].letter)} ${esc(P[a[0].a].name)} ${esc(U.into)} ${esc(P[a[0].b].letter)} ${esc(P[a[0].b].name)}${a.length>1?', '+esc(f('where',{n:a.length})):''}</div><div class="m n">${esc(dims(a[0]))}</div>${a[0].why||a[0].note?`<div class="m">${esc([a[0].why,a[0].note].filter(Boolean).join(' '))}</div>`:''}</button>`).join('')}</section>
+${D.steps.length?`<section id="steps"><h2>${U.steps_h}</h2><p>${U.steps_p}</p><ol class="st">${D.steps.map((s,i)=>`<li data-s="${i}">${box('s:'+i)}<span class="no">${i+1}</span><button><h3>${esc(s.title)}</h3><div>${esc(s.text||'')}</div>${s.tip?`<div class="m">${esc(s.tip)}</div>`:''}</button></li>`).join('')}</ol></section>`:''}
+<section id="wood"><h2>${U.wood_h}</h2><p>${U.wood_p}</p>${D.buy.map(b=>`<div class="stock"><div class="hd"><div><h3>${esc(b.name)}, ${len(b.thickness)} ${UN}</h3><div class="n">${b.count} ${b.kind==='solid'?U.boards:U.sheets}, ${len(b.length)} x ${len(b.width)} ${UN} <span class="m">(${b.area} m²${b.kind==='solid'?`, ${num(b.volume,3)} m³`:''}, ${esc(f('used',{n:b.used}))})</span></div>${b.url?`<div>${link(b.url,b.supplier||b.url)}${b.checked?` <span class="m">(${esc(f('checked',{d:b.checked}))})</span>`:''}</div>`:''}</div>${b.cost!=null?`<b class="n">${money(b.cost)}</b>`:''}</div>${board(b)}</div>`).join('')}${sum?`<p>${U.total} <b class="n">${money(sum)}</b>${priced.some(x=>x==null)?', '+esc(U.unpriced):''}.</p>`:''}</section>
+<section id="cost" hidden><h2>${U.cost_h}</h2><p>${U.cost_p}</p><form id="cf"><label>${U.cost_place}<input id="cplace" autocomplete="address-level2" maxlength="80"></label><button class="go" id="cgo">${U.cost_go}</button><button class="b" type="button" id="cstop" style="min-height:44px" hidden>${U.cost_stop}</button></form><div class="m small" id="chint">${U.cost_hint}</div><div id="cmsg" role="status" style="margin-top:14px"></div><div id="cres"></div></section>
+<section id="hardware"><h2>${U.hardware_h}</h2><p>${D.hardware.length?U.hardware_p:U.nothing}</p>${D.hardware.map(hw).join('')}</section>
+${D.tools.length?`<section id="tools"><h2>${U.tools_h}</h2><h3>${U.need}</h3><ul class="pl">${D.tools.filter(t=>t.essential!==false).map(tl).join('')}</ul>${D.tools.some(t=>t.essential===false)?`<h3>${U.nice}</h3><ul class="pl">${D.tools.filter(t=>t.essential===false).map(tl).join('')}</ul>`:''}</section>`:''}
+<footer>${esc(f('generated',{d:D.generated}))}</footer>`;
+document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(k){mem[k]=e.target.checked;try{localStorage.setItem('wood:'+D.meta.title,JSON.stringify(mem))}catch{}}});
+[['play','take_apart'],['l0','assembled'],['l1','exploded'],['xr','xray'],['lb','labels'],['ev','evidence'],['rs','reset']].forEach(([i,k])=>$('#'+i).textContent=U[k]);
+$('#t').setAttribute('aria-label',U.exploded);
+$('#key').innerHTML=['measured','scaled','inferred','assumed'].map(k=>`<div><i style="background:${EV[k]}"></i>${esc(U[k])}</div>`).join('');
+
+/* ---- wood cost: the library page around this one asks Claude and keeps the results, this one only shows them ---- */
+if(parent!==self&&D.buy.length){
+  const tell=m=>parent.postMessage({wood:1,...m},'*'),day=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'':x.toLocaleDateString(lang,{day:'numeric',month:'short',year:'numeric'})};
+  /* solid rough wood is sold by volume and needs spare, panels and sheets are bought whole by area */
+  const need=D.buy.map(b=>{const v=b.kind==='solid'&&!b.surfaced;return{key:b.name+'|'+b.thickness,name:b.name,thickness:b.thickness,length:b.length,width:b.width,count:b.count,kind:b.kind,planed:!!b.surfaced,unit:v?(IN?'bf':'m3'):'m2',qty:v?b.volume*1.15*(IN?423.776:1):b.area,spare:v}});
+  const un={m3:'m³',m2:'m²',bf:U.cost_bf};
+  const cash=(v,c,d=0)=>{try{return Number(v).toLocaleString(lang,{style:'currency',currency:c,minimumFractionDigits:d,maximumFractionDigits:d})}catch{return num(v,d)+' '+c}};
+  const range=(a,b,c,q)=>{const r=x=>x<q*2?Math.round(x):Math.round(x/q)*q;a=r(a);b=r(b);return a===b?cash(a,c):f('range',{a:cash(a,c),b:cash(b,c)})};
+  const showCost=s=>{const o=$('#cres');o.textContent='';if(!s)return;const add=(p,t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;p.append(e);return e};
+    const rows=need.map(n=>({n,i:s.items.find(i=>i.key===n.key)})),ok=rows.filter(r=>r.i&&r.i.low!=null),lo=ok.reduce((a,r)=>a+r.i.low*r.n.qty,0),hi=ok.reduce((a,r)=>a+r.i.high*r.n.qty,0);
+    if(ok.length){add(o,'div','big n',range(lo,hi,s.currency,10));add(o,'div','',f('cost_sum',{p:s.place})+'.'+(ok.length<rows.length?' '+U.cost_part:''))}
+    const p=s.prev;if(p&&ok.length){const r=range(p.low,p.high,p.currency,10);if(p.place!==s.place||p.currency!==s.currency)add(o,'div','m',f('cost_moved',{d:day(p.date),p:p.place,r}));else{const x=Math.round((lo+hi-p.low-p.high)/2);add(o,'div','',Math.abs(x)<1?f('cost_same',{d:day(p.date),r}):f('cost_change',{d:day(p.date),r,x:(x>0?'+':'\u2212')+cash(Math.abs(x),s.currency)}));if(Math.abs(x)>=1)add(o,'div','m',U.cost_why)}}
+    add(o,'div','m',f('cost_date',{d:day(s.date)}));
+    const list=add(o,'div');list.style.marginTop='14px';
+    rows.forEach(({n,i})=>{const it=add(list,'div','it'),l=add(it,'div'),r=add(it,'div','r');add(l,'h3','',n.name+', '+len(n.thickness)+' '+UN);
+      add(l,'div','n',f('cost_order',{q:num(n.qty,2),u:un[n.unit]})+(n.spare?' '+U.cost_reserve:''));
+      if(!i||i.low==null){add(r,'div','m',U.cost_none);if(i?.basis)add(l,'div','m',i.basis);return}
+      add(r,'div','q n',range(i.low*n.qty,i.high*n.qty,s.currency,5));
+      add(l,'div','n m',f('cost_unit',{r:range(i.low,i.high,s.currency,1),u:un[n.unit]}));if(i.estimated)add(l,'div','m',U.cost_est);if(i.basis)add(l,'div','m',i.basis);
+      if(i.sources?.length){const q=add(l,'div','src');i.sources.forEach(x=>{if(!/^https:\/\//.test(x.url))return;const a=add(q,'a','',x.title||x.url);a.href=x.url;a.target='_blank';a.rel='noopener'})}});
+    if(s.note)add(o,'p','m',s.note).style.marginTop='12px'};
+  let busy=false,have=false;const setBusy=(v,p)=>{busy=v;$('#cgo').disabled=v;$('#cstop').hidden=!v;$('#cmsg').className='';$('#cmsg').textContent=v?f('cost_busy',{p}):''};
+  const label=()=>$('#cgo').textContent=have?U.cost_again:U.cost_go;
+  addEventListener('message',e=>{const m=e.data;if(e.source!==parent||!m||m.wood!==1)return;
+    if(m.type==='ready'){$('#cost').hidden=false;$('nav a[href="#cost"]').hidden=false;if(!$('#cplace').value)$('#cplace').value=m.place||'';$('#chint').hidden=!m.guessed;if(m.busy)setBusy(true,m.place)}
+    else if(m.type==='saved'||m.type==='done'){if(m.type==='done')setBusy(false);if(m.data){have=true;showCost(m.data);if(m.type==='saved'&&!busy&&!$('#cplace').dataset.touched){$('#cplace').value=m.data.place;$('#chint').hidden=true}}label();if(m.unsaved){$('#cmsg').textContent=U.cost_e_save}}
+    else if(m.type==='error'){setBusy(false);if(m.code!=='stopped'){$('#cmsg').className='err';$('#cmsg').textContent=U['cost_e_'+m.code]||U.cost_e_fail}}});
+  $('#cplace').oninput=e=>{e.target.dataset.touched=1;$('#chint').hidden=true;tell({type:'place',place:e.target.value})};
+  $('#cf').onsubmit=e=>{e.preventDefault();if(busy)return;const place=$('#cplace').value.trim();if(!place){$('#cmsg').className='err';$('#cmsg').textContent=U.cost_need_place;$('#cplace').focus();return}setBusy(true,place);tell({type:'run',place,need,lang})};
+  $('#cstop').onclick=()=>tell({type:'stop'});
+  tell({type:'hello'});
+}
+
+/* ---- 3D ---- */
+const T=THREE,dec=(s,C)=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new C(a.buffer)};
+const view=$('#view'),scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,10,60000);cam.up.set(0,0,1);
+let gl;try{gl=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){$('#what').textContent='WebGL is not available in this browser.'}
+const S=Math.max(...D.overall),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+scene.add(new T.HemisphereLight(0xffffff,0xb9b2a8,1.9));const sun=new T.DirectionalLight(0xfff4e6,2.4);sun.position.set(-S*.9,-S*1.5,S*2);scene.add(sun);
+const fill=new T.DirectionalLight(0xe8f0ff,.7);fill.position.set(S*1.6,S,S*.7);scene.add(fill);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=sc.bottom=-S*1.3;sc.right=sc.top=S*1.3;sc.near=1;sc.far=S*6;sun.shadow.bias=-.0004;sun.shadow.normalBias=1.5;sun.shadow.radius=5;
+if(gl){gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.setPixelRatio(Math.min(devicePixelRatio,2));view.prepend(gl.domElement)}
+const rotM=r=>{if(!r)return null;const m=new T.Matrix4(),d=Math.PI/180,x=new T.Matrix4().makeRotationX(r.deg[0]*d),y=new T.Matrix4().makeRotationY(r.deg[1]*d),z=new T.Matrix4().makeRotationZ(r.deg[2]*d);return m.multiplyMatrices(z,y).multiply(x)};
+const wood=(color,axis,seed,sheet)=>{const m=new T.MeshStandardMaterial({color,roughness:.62,transparent:false});m.onBeforeCompile=s=>{s.uniforms.gA={value:axis};s.uniforms.gS={value:seed};s.uniforms.gK={value:sheet?.5:1};
+s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
+s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vW;uniform vec3 gA;uniform float gS,gK;
+float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+.replace('#include <color_fragment>',`#include <color_fragment>
+{float al=dot(vW,gA);vec3 up=abs(gA.z)<.9?vec3(0,0,1):vec3(1,0,0);vec3 u=normalize(cross(gA,up)),v=cross(gA,u);
+vec2 q=vec2(dot(vW,u)+gS*37.,dot(vW,v)+190.+gS*11.);q+=26.*(vec2(n3(vec3(al*.0022,q*.006)),n3(vec3(al*.0022+9.,q*.006)))-.5);
+float r=length(q*vec2(1.,1.35)),ring=fract(r*.085+.35*n3(vec3(al*.004,q*.02)));float late=smoothstep(.35,.95,ring)*(1.-smoothstep(.95,1.,ring));
+float fib=n3(vec3(al*.02,q*.9))*.6+n3(vec3(al*.05,q*2.1))*.4;
+diffuseColor.rgb*=1.05-gK*.23*late-.17*(fib-.4);}`)};m.customProgramCacheKey=()=>'wood';return m};
+const items=[],mk=(d,mat,extra)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(dec(d.v,Float32Array),3));g.setIndex(new T.BufferAttribute(dec(d.t,Uint32Array),1));g.computeVertexNormals();g.computeBoundingBox();
+const me=new T.Mesh(g,mat);me.castShadow=me.receiveShadow=true;const eg=new T.EdgesGeometry(g,28),ln=new T.LineSegments(eg,new T.LineBasicMaterial({color:0x1b1008,transparent:true,opacity:.42}));const o=new T.Group();o.add(me,ln);scene.add(o);
+const it={o,me,ln,mat,base:mat.color.clone(),cur:new T.Vector3(),to:new T.Vector3(),op:1,opT:1,c:g.boundingBox.getCenter(new T.Vector3()),...extra};me.userData.it=it;items.push(it);return it};
+const ax=[new T.Vector3(1,0,0),new T.Vector3(0,1,0),new T.Vector3(0,0,1)];
+D.parts.forEach((p,i)=>{const a=ax[p.axes[0]].clone(),r=rotM(p.rot);if(r)a.transformDirection(r);p.it=mk(p,wood(M[p.material].color,a,i%13,M[p.material].kind==='sheet'),{p});p.o1=new T.Vector3(...p.o1);p.o2=new T.Vector3(...p.o2)});
+D.connectors.forEach(c=>{c.it=mk(c,new T.MeshStandardMaterial({color:0xe0c79c,roughness:.7}),{k:c})});
+const ground=new T.Mesh(new T.PlaneGeometry(S*12,S*12),new T.ShadowMaterial({opacity:.1}));ground.receiveShadow=true;ground.position.z=Math.min(...D.parts.map(p=>p.it.me.geometry.boundingBox.min.z))-.5;scene.add(ground);
+const ctl=new T.OrbitControls(cam,gl?gl.domElement:view);ctl.enableDamping=true;ctl.dampingFactor=.09;ctl.minDistance=60;ctl.maxDistance=S*12;
+let t=0,tGoal=null,mode={k:'all'},xray=false,lab=false,evi=false,dirty=3,flight=null;
+const ss=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},off=(p,t)=>p.o1.clone().multiplyScalar(ss(t/.55)).addScaledVector(p.o2,ss((t-.4)/.6));
+const stepOf={};D.steps.forEach((s,i)=>(s.parts||[]).forEach(x=>stepOf[x]??=i));
+function place(snap){
+  D.parts.forEach(p=>{const it=p.it;let v=1;
+    if(mode.k==='joint'){const j=mode.j,g=(maxDepth(j)+45)*ss(t),d=new T.Vector3(...j.dir);if(p.id===j.a)it.to.copy(d).multiplyScalar(-g);else it.to.set(0,0,0);v=p.id===j.a||p.id===j.b?1:0}
+    else if(mode.k==='step'){it.to.copy(p.o2).addScaledVector(p.o1,.5).multiplyScalar(stepOf[p.id]===mode.i?ss(t):0);v=stepOf[p.id]<=mode.i?1:0}
+    else{it.to.copy(off(p,t));if(mode.k==='part')v=p.letter===mode.l?1:.09}
+    it.opT=v});
+  D.connectors.forEach(c=>{const a=P[c.a],b=P[c.b];c.it.to.copy(a.it.to).add(b.it.to).multiplyScalar(.5);c.it.opT=Math.min(a.it.opT,b.it.opT);if(mode.k==='joint'&&c.joint!==mode.j.id)c.it.opT=0;if(mode.k==='part')c.it.opT=0});
+  if(snap)items.forEach(i=>i.cur.copy(i.to));dirty=3}
+const maxDepth=j=>Math.max(j.dims?.depth||0,j.dims?.depth_a||0,j.dims?.depth_b||0,20)*(D.connectors.some(c=>c.joint===j.id)?2.2:1);
+function paint(){items.forEach(i=>{const o=i.op*(xray&&mode.k!=='part'?(i.k?1:.3):1);i.o.visible=o>.01;const tr=o<.99;if(i.mat.transparent!==tr){i.mat.transparent=tr;i.mat.needsUpdate=true}i.mat.opacity=o;i.mat.depthWrite=o>.6;i.me.castShadow=o>.6;i.ln.material.opacity=xray?.75:.42*Math.min(1,i.op*1.4);
+  i.mat.color.copy(i.base);if(evi&&i.p)i.mat.color.set(EV[i.p.evidence]||'#999').lerp(i.base,.12)})}
+function bounds(exp){const b=new T.Box3();D.parts.forEach(p=>{if(p.it.opT<.5)return;const q=p.it.me.geometry.boundingBox.clone();q.translate(exp?p.it.to:p.it.cur);b.union(q)});return b}
+function fit(dir,b,pad=1.05){const c=b.getCenter(new T.Vector3()),f=dir.clone().normalize(),r=new T.Vector3().crossVectors(new T.Vector3(0,0,1),f);if(r.length()<.05)r.set(1,0,0);r.normalize();const u=new T.Vector3().crossVectors(f,r),k=Math.tan(cam.fov*Math.PI/360);let d=0;
+  for(let i=0;i<8;i++){const q=new T.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).sub(c);d=Math.max(d,Math.abs(q.dot(u))*pad/k+q.dot(f),Math.abs(q.dot(r))*pad/(k*cam.aspect)+q.dot(f))}
+  return{pos:c.clone().addScaledVector(f,d),tgt:c}}
+function fly(v,ms=700){if(still||!ms){cam.position.copy(v.pos);ctl.target.copy(v.tgt);ctl.update();dirty=3;return}flight={a:cam.position.clone(),b:v.pos,c:ctl.target.clone(),d:v.tgt,s:performance.now(),ms}}
+const VD={iso:[.62,-1,.5],front:[0,-1,.06],side:[1,-.001,.06],top:[0,-.02,1]};
+const dirNow=()=>cam.position.clone().sub(ctl.target);
+const refit=ms=>fly(fit(dirNow(),bounds(true)),ms);
+$('#views').innerHTML=Object.keys(VD).map(k=>`<button class="b" data-v="${k}">${esc(U[k])}</button>`).join('');
+$('#views').onclick=e=>{const k=e.target.dataset.v;if(k)fly(fit(new T.Vector3(...VD[k]),bounds(true)))};
+function caption(){const w=$('#what');$('#rs').hidden=mode.k==='all';
+  if(mode.k==='joint'){const j=mode.j;w.innerHTML=`${esc(jn(j))}<small>${esc(P[j.a].letter)} ${esc(P[j.a].name)}, ${esc(P[j.b].letter)} ${esc(P[j.b].name)}</small>`}
+  else if(mode.k==='step')w.innerHTML=`${mode.i+1}. ${esc(D.steps[mode.i].title)}`;
+  else if(mode.k==='part')w.innerHTML=`${esc(mode.l)} ${esc(G[mode.l].name)}<small>${G[mode.l].qty}: ${len(G[mode.l].L)} x ${len(G[mode.l].W)} x ${len(G[mode.l].T)} ${UN}</small>`;else w.textContent=''}
+function setT(v,snap){t=v;$('#t').value=R(v*1000);place(snap)}
+function go(m){const was=mode.k;mode=m;$$('.sel').forEach(e=>e.classList.remove('sel'));$('.dr')?.remove();caption();
+  if(m.k==='joint'){$(`[data-j="${m.i}"]`)?.classList.add('sel');setT(1);const b=new T.Box3().setFromCenterAndSize(new T.Vector3(...m.j.center),new T.Vector3(1,1,1).multiplyScalar(Math.max(150,maxDepth(m.j)*4)));
+    const d=new T.Vector3(...m.j.dir),e=new T.Vector3(.62,-1,.55);if(Math.abs(d.clone().normalize().dot(e.clone().normalize()))>.8)e.set(1,-.5,.6);if(P[m.j.a].it.c.y+P[m.j.b].it.c.y>D.overall[1]*1.1)e.y*=-1;fly(fit(e,b))}
+  else if(m.k==='step'){$(`[data-s="${m.i}"]`)?.classList.add('sel');setT(1,true);fly(fit(new T.Vector3(...VD.iso),bounds(true)));tGoal={v:0,ms:1500,s:performance.now()+(still?0:500),a:1}}
+  else if(m.k==='part'){const tr=$(`tr[data-l="${m.l}"]`);tr?.classList.add('sel');detail(m.l,tr);place();if(was!=='part'&&was!=='all')refit()}
+  else{place();refit()}}
+$('#rs').onclick=()=>{setT(0);go({k:'all'})};
+const top=()=>{};
+document.addEventListener('click',e=>{const a=e.target.closest('tr.pick'),j=e.target.closest('[data-j]'),s=e.target.closest('[data-s]');
+  if(a)go(mode.k==='part'&&mode.l===a.dataset.l?{k:'all'}:{k:'part',l:a.dataset.l});else if(j)go({k:'joint',j:JG[+j.dataset.j][0],i:+j.dataset.j});else if(s&&e.target.type!=='checkbox')go({k:'step',i:+s.dataset.s})});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('tr.pick'))e.target.click();if(e.key==='Escape'&&mode.k!=='all')$('#rs').click()});
+$('#t').oninput=e=>{tGoal=null;setT(e.target.value/1000,true);if(mode.k!=='joint')cancelFit()};
+let fitT;const cancelFit=()=>{clearTimeout(fitT);fitT=setTimeout(()=>refit(500),260)};
+$('#play').onclick=()=>{const v=t>.5?0:1;if(still){setT(v,true);refit(0);return}tGoal={v,a:t,ms:2600,s:performance.now()};if(mode.k!=='joint'){const o=t;t=v;place();const z=fit(dirNow(),bounds(true));t=o;place();if(mode.k==='all'||v===0||mode.k==='step')fly(z,2600)}};
+const tog=(id,fn)=>$(id).onclick=e=>{const v=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',v);fn(v);dirty=3};
+tog('#xr',v=>xray=v);tog('#lb',v=>lab=v);tog('#ev',v=>{evi=v;$('#key').hidden=!v});
+/* part drawing */
+function detail(l,tr){const g=G[l],p=P[g.ids[0]],geo=p.it.me.geometry,r=rotM(p.rot),inv=r&&r.clone().transpose(),pv=p.rot&&new T.Vector3(...p.rot.pivot),A=p.axes;
+  const V=geo.attributes.position,I=geo.index.array,pt=[];for(let i=0;i<V.count;i++){const v=new T.Vector3().fromBufferAttribute(V,i);if(r)v.sub(pv).applyMatrix4(inv).add(pv);pt.push([v.getComponent(A[0]),v.getComponent(A[1]),v.getComponent(A[2])])}
+  /* an edge is drawn where the surface turns sharply, or where it turns away from the eye */
+  const E=new Map(),key=q=>q.map(x=>Math.round(x*20)).join();for(let i=0;i<I.length;i+=3){const q=[pt[I[i]],pt[I[i+1]],pt[I[i+2]]],u=q[1].map((x,k)=>x-q[0][k]),v=q[2].map((x,k)=>x-q[0][k]);let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const L=Math.hypot(...n);if(L<1e-6)continue;n=n.map(x=>x/L);for(let k=0;k<3;k++){const a=q[k],b=q[(k+1)%3],ka=key(a),kb=key(b),id=ka<kb?ka+'|'+kb:kb+'|'+ka;const e=E.get(id);e?e.n.push(n):E.set(id,{a,b,n:[n]})}}
+  const segs=ax=>[...E.values()].filter(e=>{if(e.n.length<2)return true;const[m,n]=e.n,d=m[0]*n[0]+m[1]*n[1]+m[2]*n[2];return d<.88||(m[ax]>1e-3)!==(n[ax]>1e-3)&&d<.99999});
+  const lo=[0,1,2].map(k=>Math.min(...pt.map(q=>q[k]))),hi=[0,1,2].map(k=>Math.max(...pt.map(q=>q[k]))),L=hi[0]-lo[0],W=hi[1]-lo[1],Th=hi[2]-lo[2];
+  const w=560,k=Math.min((w-124)/L,230/Math.max(W,1)),x0=(w-L*k)/2,seg=(b,y0)=>{const s=new Set();for(const{a,b:c}of segs(3-b)){const q=[x0+(a[0]-lo[0])*k,y0+(hi[b]-a[b])*k,x0+(c[0]-lo[0])*k,y0+(hi[b]-c[b])*k].map(v=>v.toFixed(1));s.add('M'+q[0]+' '+q[1]+'L'+q[2]+' '+q[3])}return[...s].join('')};
+  const y1=26,y2=y1+W*k+34,H=y2+Th*k+30,tx=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" fill="currentColor">${s}</text>`;
+  const svg=`<svg viewBox="0 0 ${w} ${H.toFixed(0)}" role="img" aria-label="${esc(g.name)}"><g fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"><path d="${seg(1,y1)}"/><path d="${seg(2,y2)}"/></g><path d="M${x0} 14H${x0+L*k}M${x0} 9v10M${x0+L*k} 9v10M${x0-14} ${y1}V${y1+W*k}" stroke="var(--hot)" fill="none"/>${`<rect x="${w/2-26}" y="4" width="52" height="19" fill="var(--bg)"/>`}${tx(w/2,19,len(g.L))}${tx(x0-20,y1+W*k/2+5,len(g.W),'end')}${tx(x0-8,y2+Th*k/2+5,len(g.T),'end')}</svg>`;
+  const F=p.feats,cell=v=>`<td class="r">${len(v)}</td>`,rows=F.slice(0,14).map(q=>`<tr><td>${esc(q.kind)} <span class="m">(${esc(P[q.other].letter)})</span></td>${q.pos.map(cell).join('')}<td class="r">${q.size.map(len).join(' x ')}</td></tr>`).join('');
+  const d=document.createElement('tr');d.className='dr';d.innerHTML=`<td colspan="6"><div class="det">${svg}<p class="m">${esc(U[p.evidence]||'')}${g.rough?`. ${esc(U.rough)} ${g.rough.map(len).join(' x ')} ${UN}${g.staves>1?', '+esc(f('strips',{n:g.staves})):''}${g.layers>1?', '+esc(f('layers',{n:g.layers})):''}`:''}</p>${p.note?`<p>${esc(p.note)}</p>`:''}${p.sag?`<p>${esc(f('sag',{mm:len(p.sag.mm),span:len(p.sag.span),load:p.sag.load,u:UN}))}</p>`:''}${g.variants?`<p>${esc(U.mirrored)}</p>`:''}${F.length?`<div class="sc"><table class="small"><thead><tr><th>${U.feature}</th><th class="r">${U.from_end}</th><th class="r">${U.from_edge}</th><th class="r">${U.from_face}</th><th class="r">${U.size}</th></tr></thead><tbody>${rows}</tbody></table></div>${F.length>14?`<p class="m">${esc(f('more',{n:F.length-14}))}</p>`:''}`:''}</div></td>`;tr?.after(d)}
+/* pick */
+const ray=new T.Raycaster();let dn=null;view.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];flight=null});
+view.addEventListener('pointerup',e=>{if(!dn||e.target.tagName!=='CANVAS'||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const b=view.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);
+  const h=ray.intersectObjects(items.filter(i=>i.o.visible&&i.p&&i.op>.05).map(i=>i.me))[0];if(h){const l=h.object.userData.it.p.letter;go({k:'part',l});$(`tr[data-l="${l}"]`)?.scrollIntoView({block:'center',behavior:still?'auto':'smooth'})}else if(mode.k==='part')go({k:'all'})});
+/* labels: one per letter, on the instance nearest the camera */
+const tags={};D.groups.forEach(g=>{const d=document.createElement('div');d.className='tag';d.textContent=g.letter;d.hidden=true;view.append(d);tags[g.letter]=d});
+function label(){const w=view.clientWidth,h=view.clientHeight,used=[];const show=lab||mode.k==='joint'||mode.k==='part'||mode.k==='step';
+  D.groups.forEach(g=>{const el=tags[g.letter];let best=null;if(show&&(mode.k!=='part'||mode.l===g.letter))g.ids.forEach(i=>{const it=P[i].it;if(it.opT<.5||mode.k==='step'&&stepOf[i]!==mode.i)return;const v=it.c.clone().add(it.cur);if(mode.k==='joint')v.lerp(new T.Vector3(...mode.j.center).add(it.cur),.8);const d=v.distanceTo(cam.position);v.project(cam);if(v.z<1&&(!best||d<best.d))best={d,x:(v.x+1)/2*w,y:(1-v.y)/2*h}});
+    if(best)for(let n=0;n<6&&used.some(u=>Math.abs(u[0]-best.x)<24&&Math.abs(u[1]-best.y)<22);n++)best.y+=22;
+    el.hidden=!best||best.x<8||best.x>w-8||best.y<8||best.y>h-8;if(!el.hidden){used.push([best.x,best.y]);el.style.transform=`translate(${R(best.x-11)}px,${R(best.y-11)}px)`;el.classList.toggle('on',mode.k==='part')}})}
+function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h||!gl)return;gl.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=3}
+let first=true;const ro=new ResizeObserver(()=>{size();if(first||mode.k==='all')fly(fit(first?new T.Vector3(...VD.iso):dirNow(),bounds(true)),0);first=false});ro.observe(view);
+place(true);
+let last=0;function frame(now){requestAnimationFrame(frame);const dt=Math.min(.25,(now-last)/1000),kk=still?1:1-Math.exp(-dt*10);last=now;
+  if(tGoal){const x=Math.min(1,Math.max(0,(now-tGoal.s)/tGoal.ms));t=tGoal.a+(tGoal.v-tGoal.a)*x;$('#t').value=R(t*1000);place(true);if(x>=1)tGoal=null}
+  if(flight){const x=ss((now-flight.s)/flight.ms);cam.position.lerpVectors(flight.a,flight.b,x);ctl.target.lerpVectors(flight.c,flight.d,x);dirty=3;if(x>=1)flight=null}
+  if(ctl.update())dirty=2;
+  let mv=false;items.forEach(i=>{if(i.cur.distanceToSquared(i.to)>.01){i.cur.lerp(i.to,kk);mv=true}else i.cur.copy(i.to);if(Math.abs(i.op-i.opT)>.004){i.op+=(i.opT-i.op)*kk;mv=true}else i.op=i.opT;i.o.position.copy(i.cur)});
+  if(mv)dirty=3;if(dirty>0&&gl){dirty--;paint();$('#play').textContent=(t>.5?U.put_together:U.take_apart);ground.visible=mode.k==='all'&&t<.02&&!xray;gl.render(scene,cam);label()}}
+requestAnimationFrame(frame);
+window.__view={items,go,setT:(v)=>{setT(v,true);items.forEach(i=>{i.op=i.opT});fly(fit(dirNow(),bounds(true)),0)},JG,fly,fit,bounds,VD,T};
+}
+</script></body></html>
